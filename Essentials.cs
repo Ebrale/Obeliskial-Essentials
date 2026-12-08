@@ -80,7 +80,7 @@ namespace Obeliskial_Essentials
             medsExportSprites = Config.Bind(new ConfigDefinition("Debug", "Export Sprites"), true, new ConfigDescription("Export sprites when exporting JSON files."));
             medsShowAtStart = Config.Bind(new ConfigDefinition("Debug", "Show At Start"), true, new ConfigDescription("Show the mod version window when the game loads."));
             medsConsistency = Config.Bind(new ConfigDefinition("Should Be Vanilla", "Disable Paradox Integration"), true, new ConfigDescription("Disable Paradox integration and telemetry (does not include launcher)."));
-            medsExportNodePositions = Config.Bind(new ConfigDefinition("Debug", "Export Node Positions"), false, new ConfigDescription("Export node positions to JSON and txt files. Runs when you start a run. Causes temporary lag."));
+            // (TODO: fix for 1.8, mapList removed, maps now lazy-loaded) medsExportNodePositions = Config.Bind(new ConfigDefinition("Debug", "Export Node Positions"), false, new ConfigDescription("Export node positions to JSON and txt files. Runs when you start a run. Causes temporary lag."));
             medsSkipLogos = Config.Bind(new ConfigDefinition("Should Be Vanilla", "Skip Logos"), true, new ConfigDescription("Skip logos on startup."));
             UniverseLib.Universe.Init(1f, ObeliskialUI.InitUI, LogHandler, new()
             {
@@ -911,112 +911,114 @@ namespace Obeliskial_Essentials
 
         public static void MapNodeExport(bool forExcel = false) // exports map node positions into text format
         {
-            if (forExcel)
-            {
-                string s = "name\tzone\tlocalx\tlocaly\tlocalz\tposx\tposy\tposz";
-                for (int a = 0; a < MapManager.Instance.mapList.Count; a++)
-                {
-                    foreach (Transform transform1 in MapManager.Instance.mapList[a].transform)
-                    {
-                        if (transform1.gameObject.name == "Nodes")
-                        {
-                            for (int b = 0; b < transform1.childCount; b++)
-                            {
-                                s += "\n" + transform1.GetChild(b).gameObject.name;
-                                Node node = transform1.GetChild(b).gameObject.GetComponent<Node>();
-                                s += "\t" + node.nodeData.NodeZone.ZoneId + "\t" + node.transform.localPosition.x.ToString() + "\t" + node.transform.localPosition.y.ToString() + "\t" + node.transform.localPosition.z.ToString() + "\t" + node.transform.position.x.ToString() + "\t" + node.transform.position.y.ToString() + "\t" + node.transform.position.z.ToString();
-                                medsNodeSource[node.name] = node;
-                            }
-                        }
-                    }
-                }
-                // File.WriteAllText(Path.Combine(Paths.ConfigPath, "Obeliskial_exported", "nodePosForExcel.txt"), s);
-            }
-            else
-            {
-                string s = "name\tzone\tlocalx\tlocaly\tlocalz\tposx\tposy\tposz";
-                for (int a = 0; a < MapManager.Instance.mapList.Count; a++)
-                {
-                    foreach (Transform transform1 in MapManager.Instance.mapList[a].transform)
-                    {
-                        if (transform1.gameObject.name == "Nodes")
-                        {
-                            for (int b = 0; b < transform1.childCount; b++)
-                            {
-                                s += "\n" + transform1.GetChild(b).gameObject.name;
-                                Node node = transform1.GetChild(b).gameObject.GetComponent<Node>();
-                                s += "\t" + node.nodeData.NodeZone.ZoneId + "\t" + node.transform.localPosition.x.ToString() + "\t" + node.transform.localPosition.y.ToString() + "\t" + node.transform.localPosition.z.ToString() + "\t" + node.transform.position.x.ToString() + "\t" + node.transform.position.y.ToString() + "\t" + node.transform.position.z.ToString();
-                                medsNodeSource[node.name] = node;
-                            }
-                        }
-                    }
-                }
-                // FolderCreate(Path.Combine(Paths.ConfigPath, "Obeliskial_exported", "nodePosTXT"));
-                // File.WriteAllText(Path.Combine(Paths.ConfigPath, "Obeliskial_exported", "nodePosTXT", "vanilla.txt"), s);
-                ExtractData(Patches.medsNodeDataSourceGlobal.Select(item => item.Value).ToArray());
-            }
+            // Fucked by the 1.7.x something patch. Didn't know how to fix it so TODO: make this work somehow. I kinda like this feature.
+            // if (forExcel)
+            // {
+            //     string s = "name\tzone\tlocalx\tlocaly\tlocalz\tposx\tposy\tposz";
+            //     for (int a = 0; a < MapManager.Instance.mapList.Count; a++)
+            //     {
+            //         foreach (Transform transform1 in MapManager.Instance.mapList[a].transform)
+            //         {
+            //             if (transform1.gameObject.name == "Nodes")
+            //             {
+            //                 for (int b = 0; b < transform1.childCount; b++)
+            //                 {
+            //                     s += "\n" + transform1.GetChild(b).gameObject.name;
+            //                     Node node = transform1.GetChild(b).gameObject.GetComponent<Node>();
+            //                     s += "\t" + node.nodeData.NodeZone.ZoneId + "\t" + node.transform.localPosition.x.ToString() + "\t" + node.transform.localPosition.y.ToString() + "\t" + node.transform.localPosition.z.ToString() + "\t" + node.transform.position.x.ToString() + "\t" + node.transform.position.y.ToString() + "\t" + node.transform.position.z.ToString();
+            //                     medsNodeSource[node.name] = node;
+            //                 }
+            //             }
+            //         }
+            //     }
+            //     // File.WriteAllText(Path.Combine(Paths.ConfigPath, "Obeliskial_exported", "nodePosForExcel.txt"), s);
+            // }
+            // else
+            // {
+            //     string s = "name\tzone\tlocalx\tlocaly\tlocalz\tposx\tposy\tposz";
+            //     for (int a = 0; a < MapManager.Instance.mapList.Count; a++)
+            //     {
+            //         foreach (Transform transform1 in MapManager.Instance.mapList[a].transform)
+            //         {
+            //             if (transform1.gameObject.name == "Nodes")
+            //             {
+            //                 for (int b = 0; b < transform1.childCount; b++)
+            //                 {
+            //                     s += "\n" + transform1.GetChild(b).gameObject.name;
+            //                     Node node = transform1.GetChild(b).gameObject.GetComponent<Node>();
+            //                     s += "\t" + node.nodeData.NodeZone.ZoneId + "\t" + node.transform.localPosition.x.ToString() + "\t" + node.transform.localPosition.y.ToString() + "\t" + node.transform.localPosition.z.ToString() + "\t" + node.transform.position.x.ToString() + "\t" + node.transform.position.y.ToString() + "\t" + node.transform.position.z.ToString();
+            //                     medsNodeSource[node.name] = node;
+            //                 }
+            //             }
+            //         }
+            //     }
+            //     // FolderCreate(Path.Combine(Paths.ConfigPath, "Obeliskial_exported", "nodePosTXT"));
+            //     // File.WriteAllText(Path.Combine(Paths.ConfigPath, "Obeliskial_exported", "nodePosTXT", "vanilla.txt"), s);
+            //     ExtractData(Patches.medsNodeDataSourceGlobal.Select(item => item.Value).ToArray());
+            // }
         }
 
         public static void RoadExport(bool forExcel = false) // exports roads into text format
         {
-            if (forExcel)
-            {
-                string s = "name\tpos1\tpos2\tpos3\tpos4\tpos5\tpos6\tpos7\tpos8\tpos9\tpos10\tpos11";
-                for (int a = 0; a < MapManager.Instance.mapList.Count; a++)
-                {
-                    foreach (Transform transform1 in MapManager.Instance.mapList[a].transform)
-                    {
-                        if (transform1.gameObject.name == "Roads")
-                        {
-                            for (int b = 0; b < transform1.childCount; b++)
-                            {
-                                s += "\n" + transform1.GetChild(b).gameObject.name;
-                                LineRenderer lr = transform1.GetChild(b).gameObject.GetComponent<LineRenderer>();
-                                Vector3[] v3s = new Vector3[lr.positionCount];
-                                lr.GetPositions(v3s);
-                                foreach (Vector3 v3 in v3s)
-                                {
-                                    float mX = v3.x + transform1.position.x;
-                                    float mY = v3.y + transform1.position.y;
-                                    s += ",(" + mX + "," + mY + ")";
-                                }
-                            }
-                        }
-                    }
-                }
-                File.WriteAllText(Path.Combine(Paths.ConfigPath, "Obeliskial_exported", "linePosForExcel.txt"), s);
-            }
-            else
-            {
-                // actual roadsTXT
-                string s = ""; //@"\\vanilla roadsTXT. Please ONLY use the roads you need for custom paths, because otherwise load times will be significantly increased and interactions between mods may cause errors and strange behaviour!";
-                //s += "\n" + @"\\node_from-node_to|(x1,y1),(x2,y2),(x3,y3),(x4,y4),... [etc]";
-                for (int a = 0; a < MapManager.Instance.mapList.Count; a++)
-                {
-                    foreach (Transform transform1 in MapManager.Instance.mapList[a].transform)
-                    {
-                        if (transform1.gameObject.name == "Roads")
-                        {
-                            for (int b = 0; b < transform1.childCount; b++)
-                            {
-                                s += "\n" + transform1.GetChild(b).gameObject.name + "|";
-                                LineRenderer lr = transform1.GetChild(b).gameObject.GetComponent<LineRenderer>();
-                                Vector3[] v3s = new Vector3[lr.positionCount];
-                                lr.GetPositions(v3s);
-                                foreach (Vector3 v3 in v3s)
-                                {
-                                    float mX = v3.x + transform1.position.x;
-                                    float mY = v3.y + transform1.position.y;
-                                    s += ",(" + mX + "," + mY + ")";
-                                }
-                            }
-                        }
-                    }
-                }
-                s = s.Replace("|,", "|");
-                FolderCreate(Path.Combine(Paths.ConfigPath, "Obeliskial_exported", "roadsTXT"));
-                File.WriteAllText(Path.Combine(Paths.ConfigPath, "Obeliskial_exported", "roadsTXT", "vanilla.txt"), s);
-            }
+            // Fucked by the 1.7.x something patch. Didn't know how to fix it so TODO: make this work somehow. I kinda like this feature.
+            // if (forExcel)
+            // {
+            //     string s = "name\tpos1\tpos2\tpos3\tpos4\tpos5\tpos6\tpos7\tpos8\tpos9\tpos10\tpos11";
+            //     for (int a = 0; a < MapManager.Instance.mapList.Count; a++)
+            //     {
+            //         foreach (Transform transform1 in MapManager.Instance.mapList[a].transform)
+            //         {
+            //             if (transform1.gameObject.name == "Roads")
+            //             {
+            //                 for (int b = 0; b < transform1.childCount; b++)
+            //                 {
+            //                     s += "\n" + transform1.GetChild(b).gameObject.name;
+            //                     LineRenderer lr = transform1.GetChild(b).gameObject.GetComponent<LineRenderer>();
+            //                     Vector3[] v3s = new Vector3[lr.positionCount];
+            //                     lr.GetPositions(v3s);
+            //                     foreach (Vector3 v3 in v3s)
+            //                     {
+            //                         float mX = v3.x + transform1.position.x;
+            //                         float mY = v3.y + transform1.position.y;
+            //                         s += ",(" + mX + "," + mY + ")";
+            //                     }
+            //                 }
+            //             }
+            //         }
+            //     }
+            //     File.WriteAllText(Path.Combine(Paths.ConfigPath, "Obeliskial_exported", "linePosForExcel.txt"), s);
+            // }
+            // else
+            // {
+            //     // actual roadsTXT
+            //     string s = ""; //@"\\vanilla roadsTXT. Please ONLY use the roads you need for custom paths, because otherwise load times will be significantly increased and interactions between mods may cause errors and strange behaviour!";
+            //     //s += "\n" + @"\\node_from-node_to|(x1,y1),(x2,y2),(x3,y3),(x4,y4),... [etc]";
+            //     for (int a = 0; a < MapManager.Instance.mapList.Count; a++)
+            //     {
+            //         foreach (Transform transform1 in MapManager.Instance.mapList[a].transform)
+            //         {
+            //             if (transform1.gameObject.name == "Roads")
+            //             {
+            //                 for (int b = 0; b < transform1.childCount; b++)
+            //                 {
+            //                     s += "\n" + transform1.GetChild(b).gameObject.name + "|";
+            //                     LineRenderer lr = transform1.GetChild(b).gameObject.GetComponent<LineRenderer>();
+            //                     Vector3[] v3s = new Vector3[lr.positionCount];
+            //                     lr.GetPositions(v3s);
+            //                     foreach (Vector3 v3 in v3s)
+            //                     {
+            //                         float mX = v3.x + transform1.position.x;
+            //                         float mY = v3.y + transform1.position.y;
+            //                         s += ",(" + mX + "," + mY + ")";
+            //                     }
+            //                 }
+            //             }
+            //         }
+            //     }
+            //     s = s.Replace("|,", "|");
+            //     FolderCreate(Path.Combine(Paths.ConfigPath, "Obeliskial_exported", "roadsTXT"));
+            //     File.WriteAllText(Path.Combine(Paths.ConfigPath, "Obeliskial_exported", "roadsTXT", "vanilla.txt"), s);
+            // }
         }
 
         public static void medsIncludeInBaseSearch(string _term, string id, bool includeFullTerm = true)
